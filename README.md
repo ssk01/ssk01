@@ -9,6 +9,7 @@ Learning by doing. Each sub-directory is an independent experiment.
 
 | Project | Language | Description |
 |---------|----------|-------------|
+| [cache-eviction](2026/cache-eviction/) | C++17 | 单线程教学：LRU → inactive/active → MGLRU → FG，含状态回放与 uniform、Zipf、扫表、热点迁移 benchmark |
 | [string-matching](2026/string-matching/) | C++ / Python | 从真实 HN 评论筛选 YouTube：逐步讲清 SIMD 候选定位与验证，同词六组实测、词频统计和性能图 |
 | [deepdream](2026/deepdream/) | Python (Jupyter) | Google《Inceptionism》（2015）方法复现：花卉 DeepDream、同架构 ImageNet / Places205 数据集对照、随机权重亮斑分析，以及狗头朝向与 Iris 小网络实验 |
 | [paper_reading](2026/paper_reading/) | Markdown | 论文与文章阅读列表：COST、DuckDB、PageRank、Pregel、HNSW、MapReduce；持续记录阅读状态与笔记 |
