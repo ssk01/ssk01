@@ -1,4 +1,4 @@
-# v12–v18 性能实验阅读指南
+# v12–v22 性能实验阅读指南
 
 想搞清楚“同一个 Python 模型怎样从一串函数调用变成一次融合循环”，从 **v18 → v11 → v13** 读。先在 v18 看见一行乘法怎样变成一个节点，再去 v11 看几个节点怎样生成一个循环，最后用 v13 检验把原始 C++ 函数体交给 LLVM 能走多远。想看“这一段应该放 CPU 还是 GPU”，可直接从 v12 开始。
 
@@ -11,6 +11,17 @@
 | 训练时能隐藏多少输入准备时间 | [v16 输入预取](v16-input-prefetch/README.md) | `python demo.py` | 固定样本与训练步，比较主线程等待和样本吞吐 |
 | 服务端什么时候凑批、什么时候发车 | [v17 动态合批](v17-dynamic-batching/README.md) | `python demo.py` | 低、高负载的实际批量、排队和 P99 |
 | eager 怎样复用旧算子，追踪后怎么执行 | [v18 eager 与函数追踪](v18-eager-tracing/README.md) | `python run.py` | 同一份模型的三种执行路径和两类缓存 |
+
+## 第二批，从已有实验往下读
+
+| 路线 | 新实验和阅读起点 | 复现命令 |
+|---|---|---|
+| v17 + v18 → v19 | [动态合批与 JIT](v19-dynamic-batch/README.md)。先看同一批请求的三行结果，再分别找到 Python 图和机器码的缓存键。 | `python run.py` |
+| v12 → v20 | [长链自动放置](v20-chain-placement/README.md)。手算结束在 CPU、GPU 的两笔账，再对照 8 节点全部真机结果。 | `sh run.sh` |
+| v13 → v21 | [单元素算子 JIT](v21-scalar-jit/README.md)。从一个分数的公式追到外层循环，最后用关闭向量化的对照解释时间差。 | `python demo.py` |
+| v18 → v22 | [eager 自动求导](v22-eager-tape/README.md)。从共享值的两条下游分支往回走，跟踪同一参数的梯度如何相加，再跑 40 步 SGD。 | `python run.py` |
+
+命令在各自目录执行。v20 和 v12 同样需要 macOS Metal；v21 和 v13 共用 llvmlite 工具链；v19、v22 沿用 v18 的 C++17 与 pybind11 环境。
 
 ## 从一行模型代码追下去
 

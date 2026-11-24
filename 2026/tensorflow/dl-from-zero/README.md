@@ -7,7 +7,7 @@
 
 原理与性能归因见 [oneDNN MatMul 代码生成与成本模型](JIT-MATMUL-COST-MODEL.md)：JIT 编译过程、AMX 成本模型、多级缓存手算和 GEMV/点积。
 
-v12–v18 的七个独立实验从[性能实验阅读指南](PERFORMANCE-LABS.md)进入，可按自动放置、LLVM JIT、训练与推理优化或 eager 函数追踪选读。
+v12–v22 的十一个独立实验从[性能实验阅读指南](PERFORMANCE-LABS.md)进入，可按自动放置、LLVM JIT、训练与推理优化或 eager 函数追踪选读。
 
 ## 目录
 
@@ -32,6 +32,10 @@ dl-from-zero/
 ├── v16-input-prefetch/ 训练输入的有界预取
 ├── v17-dynamic-batching/ 按批量和截止时间调度推理
 ├── v18-eager-tracing/ TF2 风格 eager、函数追踪与融合
+├── v19-dynamic-batch/ 动态 batch 的追踪与机器码复用
+├── v20-chain-placement/ 长链 CPU/GPU 放置与动态规划
+├── v21-scalar-jit/ 单元素 C++ 算子与 LLVM 向量化对照
+├── v22-eager-tape/ eager 自动求导和 SGD
 └── experiments/     JIT MatMul 主线验证及早期探索（见实验索引）
 ```
 
