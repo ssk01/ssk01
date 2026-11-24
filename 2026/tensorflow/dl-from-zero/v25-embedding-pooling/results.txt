@@ -1,0 +1,10 @@
+262144 rows x 64 FP32 values; 1024 variable-length bags
+batches ids combiner lookups gathered_MiB fused_scratch_MiB separate_ms fused_ms speedup
+1 uniform sum 31313 7.645 0 0.407 0.440 0.926
+1 uniform mean 31313 7.645 0 0.437 0.498 0.878
+1 hot90 sum 31313 7.645 0 0.300 0.199 1.507
+1 hot90 mean 31313 7.645 0 0.311 0.207 1.505
+8 uniform sum 31313 7.645 0 1.244 1.482 0.839
+8 uniform mean 31313 7.645 0 1.222 1.431 0.854
+8 hot90 sum 31313 7.645 0 0.395 0.294 1.343
+8 hot90 mean 31313 7.645 0 0.341 0.235 1.451
