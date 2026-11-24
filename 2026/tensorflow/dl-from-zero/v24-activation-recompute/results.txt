@@ -1,0 +1,5 @@
+verified loss, dx, 32 parameter gradients and SGD updates against v22 and FP64
+span after_forward_MiB peak_live_forward_values_MiB original_ops replay_ops SGD_median_ms
+all_saved 5.063 5.063 82 0 4.122
+2 0.563 1.125 82 80 5.429
+4 0.313 1.500 82 80 5.347
