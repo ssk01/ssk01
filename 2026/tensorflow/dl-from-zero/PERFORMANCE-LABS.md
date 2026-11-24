@@ -1,0 +1,25 @@
+# v12–v18 性能实验阅读指南
+
+想搞清楚“同一个 Python 模型怎样从一串函数调用变成一次融合循环”，从 **v18 → v11 → v13** 读。先在 v18 看见一行乘法怎样变成一个节点，再去 v11 看几个节点怎样生成一个循环，最后用 v13 检验把原始 C++ 函数体交给 LLVM 能走多远。想看“这一段应该放 CPU 还是 GPU”，可直接从 v12 开始。
+
+| 想弄明白什么 | 先打开 | 运行（在对应目录） | 运行时看什么 |
+|---|---|---|---|
+| 各算子分别放哪台设备 | [v12 自动放置](v12-device-placement/README.md) | `sh run.sh` | 先选方案，再看八种实测及选错的代价 |
+| LLVM 能把原算子内联、融合到哪一步 | [v13 bitcode JIT](v13-bitcode-jit/README.md) | `python demo.py` | 四条路径，优化后的调用点、临时分配与时间 |
+| 查三次 embedding 为什么只更新两行 | [v14 稀疏梯度](v14-sparse-grad/README.md) | `python demo.py` | 第 7 行收到两份梯度，十万行权重逐行核对 |
+| 推理时能不能提前消掉一层 | [v15 BatchNorm 折叠](v15-fold-batchnorm/README.md) | `python demo.py` | 展开一个通道的公式，比较两张执行计划 |
+| 训练时能隐藏多少输入准备时间 | [v16 输入预取](v16-input-prefetch/README.md) | `python demo.py` | 固定样本与训练步，比较主线程等待和样本吞吐 |
+| 服务端什么时候凑批、什么时候发车 | [v17 动态合批](v17-dynamic-batching/README.md) | `python demo.py` | 低、高负载的实际批量、排队和 P99 |
+| eager 怎样复用旧算子，追踪后怎么执行 | [v18 eager 与函数追踪](v18-eager-tracing/README.md) | `python run.py` | 同一份模型的三种执行路径和两类缓存 |
+
+## 从一行模型代码追下去
+
+1. **第一次读，盯住一个数。** 打开 [v18 的 model](v18-eager-tracing/demo.py)。对 x=2、w=0.5、b=1，先手算出 sigmoid 之前的结果 2。eager 下每一步都能拿到实际数值。去 [apply](v18-eager-tracing/frontend.py) 看同一行乘法换成符号输入后怎样只留下节点编号。
+2. **第二次读，盯住一次遍历。** 对照 [v18 实际计划](v18-eager-tracing/results.txt) 与 [v11 的 region/step 讲解](v11-loop-fusion/FUSION-PLAN-EXPLAINED.md)。mul、add、sigmoid 可以在同一个元素上连续算完。mean 要汇总全部分数，单独执行。被圈起来的节点是 region；执行器实际调用的一项工作是 step。
+3. **第三次读，盯住一块内存。** 在 [v13 的 C++ 解释器](v13-bitcode-jit/dispatch.cpp) 找到两张临时分数矩阵。在 [链接后的 IR](v13-bitcode-jit/ir/linked.ll) 搜 `@malloc(` 和 `@llvm.log`。四个原算子的调用消失以后，两张矩阵仍有分配。手写融合版只保留一条按候选列计算的校正向量。
+
+## 运行环境
+
+记录来自 Apple M4 Pro。v12 需要 macOS、Metal 和 Apple 命令行编译工具；它实际执行 GPU 工作。v13 使用 clang++ 和 llvmlite，v18 使用 C++17 和 pybind11，两者都在本机编译代码。v14–v17 是独立的 NumPy 原型，可以从任意一个开始。Python 实测版本 3.13.5，NumPy 2.4.1，llvmlite 0.47.0，pybind11 3.0.4。准备一个 Python 环境后可运行 `python -m pip install numpy 'llvmlite==0.47.0' pybind11`。
+
+每个目录的 README 都给出对照方法和本机数据，results.txt 是对应的实测输出。设备选择、队列延迟和热执行时间随硬件与负载变化；复现时先核对数值、图和调用次数，再比较耗时。

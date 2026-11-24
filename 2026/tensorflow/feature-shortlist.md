@@ -100,3 +100,22 @@ v6  量化/低精度              ← 下一版(论文 v2 描述, 今天 LLM 推
   A3  动态子图执行           (feed/fetch 每步指定)
   D3  GraphDef 序列化        (图的存储/传输载体)
 ```
+
+## 四、已确认的性能实验队列（2026-11-24）
+
+七项均已实现并独立提交。从[性能实验阅读指南](dl-from-zero/PERFORMANCE-LABS.md)进入，每个示例均有运行命令、数值校验与实测记录。每项在 `dl-from-zero/` 下使用独立目录，保留前一版可单独阅读和运行的代码。用自行构造的图、输入和请求序列做对照。
+
+- [x] **[① CPU/GPU 自动放置](dl-from-zero/v12-device-placement/README.md)**。用 `Add → MatMul → ReduceSum`，固定输入和输出在 CPU。根据单算子耗时、设备切换和同步成本先选出放置方案，再用同一输入实跑三节点的全部 8 种放法。核对数值，列出各方案的端到端中位耗时，报告自动方案与实测最快方案的差值和百分比。
+- [x] **[② 已有 C++ 算子的 LLVM IR 组合 JIT](dl-from-zero/v13-bitcode-jit/README.md)**。参考 TensorFlow Recommenders 双塔召回的温度缩放、采样概率校正和误负样本过滤，自行实现 C++ 算子。对同一张分数表比较逐 op 执行、JIT 直接调用原生函数、链接算子 bitcode 后优化、手写融合循环。用重复商品 ID 验证过滤结果，检查优化后 IR 中的调用、每列校正项的计算位置和临时矩阵，分别记录编译和热执行耗时。[TFRS 召回任务](https://github.com/tensorflow/recommenders/blob/main/tensorflow_recommenders/tasks/retrieval.py) · [校正与过滤实现](https://github.com/tensorflow/recommenders/blob/main/tensorflow_recommenders/layers/loss.py)
+- [x] **[③ 训练中的 Embedding 稀疏梯度](dl-from-zero/v14-sparse-grad/README.md)**。在 10 万行参数表中查找 `[7, 42, 7]`，用行号和对应的梯度表示一次反向传播，再执行普通 SGD。与稠密参考逐行对照更新后的权重，检查第 7 行累加两次贡献，其余未访问行保持原值。记录梯度字节数和训练步耗时。[TF IndexedSlices](https://www.tensorflow.org/api_docs/python/tf/IndexedSlices)
+- [x] **[④ 推理时把 BatchNorm 折进权重](dl-from-zero/v15-fold-batchnorm/README.md)**。对一层 Dense 和使用固定统计量的 BatchNorm，提前把每个输出通道的缩放、偏移写入权重和偏置。用相同输入比较折叠前后的输出误差、执行图、完整张量遍历次数和推理耗时。[TF 推理图优化](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/python/tools/optimize_for_inference_lib.py)
+- [x] **[⑤ 训练输入预取](dl-from-zero/v16-input-prefetch/README.md)**。用有界队列让后台线程在当前训练步执行时准备下一批数据，采用实际解码或特征变换。固定样本顺序、模型和线程配置，对比串行与预取的每秒样本数、训练线程等待输入的时间，核对样本顺序与数量。[tf.data 性能指南](https://www.tensorflow.org/guide/data_performance)
+- [x] **[⑥ 推理服务动态合批](dl-from-zero/v17-dynamic-batching/README.md)**。兼容请求达到最大 batch 或最老请求等到时限时执行一次模型，再按请求拆回输出。分别回放低、高到达速率，对比逐请求执行与合批执行的吞吐、排队时间和端到端 P99，逐请求校验结果。[TensorFlow Serving batching](https://github.com/tensorflow/serving/blob/master/tensorflow_serving/batching/README.md)
+- [x] **[⑦ TF2 风格的 eager 执行与函数追踪](dl-from-zero/v18-eager-tracing/README.md)**。在独立目录实现一个 Python 函数入口。同一份模型函数接收真实 Tensor 时立即调用现有 CPU kernel，接收符号 Tensor 时把运算记录在已有 Graph 上。缓存追踪结果后，支持逐 op 执行或交给 v11 融合执行。[TF 函数追踪](https://www.tensorflow.org/guide/function)
+
+  **实现与验收**
+
+  1. **复用算子。** 首版支持 FP32 的 Add、Sub、Mul、Square、Sigmoid、Mean、ReduceSum。直接使用 [v9 Tensor kernel](dl-from-zero/v9-op-registry/framework/tensor.h) 和 [Graph 构图入口](dl-from-zero/v9-op-registry/graph/graph.h)。现有 [v11 执行器](dl-from-zero/v11-loop-fusion/fusion.h) 可融合前五项，两个归约保留独立步骤。新代码负责分派、追踪及签名缓存。
+  2. **追踪真实函数。** 以逐元素打分 `score(x,w,b) = sigmoid(x*w+b)` 和 `mean(score(...))` 为例，用户只写一份 Python 函数。导出追踪出的节点和执行步骤。检查共享中间值、多个返回值、标量广播；对不兼容形状和依赖符号张量值的 Python 分支给出清晰错误。
+  3. **验证缓存语义。** 每个函数分别缓存签名，签名含各 Tensor 输入的 dtype、shape；普通输入值每次传入。依次使用形状 A、A、B、A，同形状换数值时结果跟着改变；核对 Python 函数体追踪 2 次、命中 2 次。追踪图和融合机器码的编译次数分开记录。
+  4. **检验结果与耗时。** 用独立 FP32 数值参考核对 eager、逐 op 图、融合图三条路径，逐算子覆盖再跑组合模型。分别报告冷追踪、首次融合编译、热调用中位耗时及 kernel 调用次数。验收时提供一条可运行命令、一份图/计划和一张三路对照表。
