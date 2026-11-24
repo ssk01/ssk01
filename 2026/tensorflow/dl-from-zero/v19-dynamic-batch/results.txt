@@ -1,0 +1,5 @@
+requests 192 batches 36 distinct batch sizes [1, 3, 5, 7, 8]
+exact traces 5 compiles 5 cold_P99_ms 2603.906 warm_P99_ms 1.725
+shared traces 5 compiles 1 cold_P99_ms 526.284 warm_P99_ms 1.045
+dynamic traces 1 compiles 1 cold_P99_ms 534.288 warm_P99_ms 1.634
+vector bias recompiles; new width retraces but shares code; empty/mismatch checked
