@@ -1,0 +1,6 @@
+low offered_rps 667 verified 128
+max_batch 1 completed_rps mean_queue_us p99_total_us avg_batch 669.46 491.31 839.83 1.0
+max_batch 8 completed_rps mean_queue_us p99_total_us avg_batch 670.02 512.88 773.74 1.0
+high offered_rps 333333 verified 1024
+max_batch 1 completed_rps mean_queue_us p99_total_us avg_batch 128101.42 2582.51 4880.44 1.0
+max_batch 8 completed_rps mean_queue_us p99_total_us avg_batch 283581.19 36.54 139.97 7.94
