@@ -1,0 +1,3 @@
+serial samples/s 440816 input_wait_ms/epoch 14.996
+prefetch(2) samples/s 510587 input_wait_ms/epoch 12.258
+verified samples/epoch 8192 final weights equal
