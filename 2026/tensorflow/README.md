@@ -2,7 +2,7 @@
 
 ## dl-from-zero/
 
-从 0 到 1 复刻 TensorFlow 概念的总目录 — v0～v10 共 11 个演进版本, 每版解决一个 TF 核心设计问题:
+从 0 到 1 复刻 TensorFlow 概念的总目录 — v0～v11 共 12 个演进版本, 每版解决一个 TF 核心设计问题:
 
 | 版本 | 解决什么 |
 |---|---|
@@ -17,6 +17,7 @@
 | [v8-graph-partition](dl-from-zero/v8-graph-partition/) | 图分区、Send/Recv、跨设备传输 |
 | [v9-op-registry](dl-from-zero/v9-op-registry/) | op/kernel 注册与分发 |
 | [v10-primitive-cache](dl-from-zero/v10-primitive-cache/) | 二维 MatMul、JIT primitive 生命周期、LRU 与命中统计 |
+| [v11-loop-fusion](dl-from-zero/v11-loop-fusion/) | 逐元素子图融合、标量 SSA、原生代码生成与分步执行对比 |
 
 总文档：[dl-from-zero/README.md](dl-from-zero/README.md)。
 
@@ -33,3 +34,5 @@
 ## xla_demo/
 
 XLA JIT 编译 benchmark — eager / tf.function / jit_compile 三种推理模式延迟对比、op 融合原理。
+
+最新融合实验见 [v11：类 XLA 的逐元素图融合](dl-from-zero/v11-loop-fusion/README.md)，包含正确性测试、生成源码与本机性能数据。

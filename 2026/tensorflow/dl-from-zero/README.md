@@ -22,6 +22,7 @@ dl-from-zero/
 ├── v8-graph-partition/ 图分区 + Send/Recv (跨设备数据传输) + rendezvous (对应 commit 1 的 graph_partition.cc + IntraProcessRendezvous)
 ├── v9-op-registry/  op/kernel 注册与分发
 ├── v10-primitive-cache/ 二维 MatMul + primitive 对象 + JIT 代码缓存
+├── v11-loop-fusion/ 逐元素图融合 + 标量 SSA + 原生 CPU kernel 生成
 └── experiments/     JIT MatMul 主线验证及早期探索（见实验索引）
 ```
 
@@ -115,3 +116,7 @@ v4 反过来验证了 TF 最核心的设计直觉:**训练和推理的差别, �
 ## 运行
 
 历史版本按各自 README 使用 `make` 或 Python 入口；v10 使用 CMake/CTest，构建与容量对照命令见 [v10 README](v10-primitive-cache/README.md#复现与验证)。
+
+## v11 — 类 XLA 的逐元素融合
+
+[v11-loop-fusion](v11-loop-fusion/README.md) 复用现有 Graph/Tensor，将连续加乘/平方和 SwiGLU 子图编译成一个 CPU 循环。包括融合边界、机器码缓存、正确性测试、首次编译成本与热运行对比。当前为独立的 CPU 前向 FusionSession，尚未接入并行 Executor 或 MatMul primitive 分发。
