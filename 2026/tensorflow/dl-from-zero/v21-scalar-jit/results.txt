@@ -1,0 +1,9 @@
+tensor remaining_step_calls= [] malloc_sites= 3
+opaque scalar_calls ['column_logp', 'temperature_scale_one', 'correct_one', 'mask_one'] malloc_sites 1 vector_fdiv_sites 0
+scalar scalar_calls [] malloc_sites 1 vector_fdiv_sites 5
+manual scalar_calls [] malloc_sites 1 vector_fdiv_sites 0
+scalar_novec scalar_calls [] malloc_sites 1 vector_fdiv_sites 0
+manual_novec scalar_calls [] malloc_sites 1 vector_fdiv_sites 0
+(1, 3) median_us {'tensor': 0.542, 'opaque': 0.541, 'scalar': 0.5, 'manual': 0.5, 'scalar_novec': 0.5, 'manual_novec': 0.5}
+(32, 128) median_us {'tensor': 3.125, 'opaque': 8.292, 'scalar': 1.541, 'manual': 3.125, 'scalar_novec': 2.709, 'manual_novec': 3.208}
+(256, 1024) median_us {'tensor': 192.125, 'opaque': 471.333, 'scalar': 50.375, 'manual': 139.916, 'scalar_novec': 126.0, 'manual_novec': 140.042}
