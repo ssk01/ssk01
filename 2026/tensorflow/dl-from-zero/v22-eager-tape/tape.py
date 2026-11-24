@@ -47,7 +47,11 @@ class GradientTape:
             for op, args, y, watched in reversed(self.records):
                 if y not in grads:
                     continue
-                backward = rule(op, tuple(not a.shape for a in args))
+                # Named built-ins use v9. An eager extension may record its own
+                # local rule with the same apply(inputs, output, seed) contract.
+                backward = op
+                if isinstance(op, str):
+                    backward = rule(op, tuple(not a.shape for a in args))
                 parts = backward.apply([a.native for a in args], y.native, grads[y].native)
                 for a, part, needs_grad in zip(args, parts, watched, strict=True):
                     if needs_grad:

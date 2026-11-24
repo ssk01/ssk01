@@ -9,6 +9,8 @@
 
 v12–v25 的十四个独立实验从[性能实验阅读指南](PERFORMANCE-LABS.md)进入，可按自动放置、LLVM JIT、训练与推理优化或 eager 函数追踪选读。
 
+[v26 的 12 个神经网络实验](v26-atomic-experiments/README.md)把小模型当作框架测试，从函数拟合、共享权重到正则化，可以按编号单独运行。
+
 ## 目录
 
 ```
@@ -39,6 +41,7 @@ dl-from-zero/
 ├── v23-streaming-topk/ 分块点积与精确 Top-K
 ├── v24-activation-recompute/ 反向时重算中间激活
 ├── v25-embedding-pooling/ 前向查表与加权 pooling 融合
+├── v26-atomic-experiments/ 12 组可单独运行的神经网络训练测试
 └── experiments/     JIT MatMul 主线验证及早期探索（见实验索引）
 ```
 
