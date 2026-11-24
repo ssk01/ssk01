@@ -1,0 +1,3 @@
+changed rows [7, 42] verified rows 100000
+gradient payload bytes (dense, sparse) 25600000 780
+median training step us (dense, sparse) 5164.375 15.5
