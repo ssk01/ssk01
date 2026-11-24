@@ -1,0 +1,7 @@
+calls remaining_step_calls= ['correction', 'temperature_scale', 'subtract_correction', 'mask_duplicates'] malloc_sites= 3
+calls cold_ms(including_IR_dump)= 4.734
+linked remaining_step_calls= [] malloc_sites= 3
+linked cold_ms(including_IR_dump)= 19.953
+(1, 3) median_us {'dispatch': 0.916, 'manual': 0.583, 'calls': 0.625, 'linked': 0.625}
+(32, 128) median_us {'dispatch': 4.708, 'manual': 3.167, 'calls': 4.5, 'linked': 4.333}
+(256, 1024) median_us {'dispatch': 181.167, 'manual': 139.083, 'calls': 184.041, 'linked': 179.792}
