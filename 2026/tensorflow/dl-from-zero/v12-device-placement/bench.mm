@@ -75,6 +75,7 @@ struct Bench {
     auto x = graph.placeholder("x", {n, n});
     auto a = graph.add(x, graph.constant("bias", lf::Tensor(.125f)));
     auto b = graph.matmul2d(a, graph.placeholder("weights", {n, n}));
+    graph.on(b, lf::Device::AUTO); // either backend implements this product
     chain = {a, b, graph.reduce_sum(b)};
     for (int len : {n * n, n * n, n * n, 1})
       slots.emplace_back(d, len);
@@ -85,19 +86,36 @@ struct Bench {
     for (auto &v : weights.host)
       v = random(rng);
     weights.copy(true); // immutable parameter, resident on both devices
-    NSString *src =
-        @"#include <metal_stdlib>\nusing namespace metal;\n"
-         "kernel void bias(device const float* x [[buffer(0)]],device float* y "
-         "[[buffer(1)]],uint i [[thread_position_in_grid]]){y[i]=x[i]+0.125f;}"
-         "kernel void sumall(device const float* x [[buffer(0)]],device float* "
-         "y [[buffer(1)]],constant uint& count [[buffer(2)]],uint lane "
-         "[[thread_index_in_threadgroup]]){threadgroup float buf[256]; float "
-         "s=0;for(uint "
-         "i=lane;i<count;i+=256)s+=x[i];buf[lane]=s;threadgroup_barrier(mem_"
-         "flags::mem_threadgroup);for(uint "
-         "k=128;k;k/"
-         "=2){if(lane<k)buf[lane]+=buf[lane+k];threadgroup_barrier(mem_flags::"
-         "mem_threadgroup);}if(!lane)y[0]=buf[0];}";
+    NSString *src = [NSString stringWithUTF8String:R"metal(
+#include <metal_stdlib>
+using namespace metal;
+
+kernel void bias(device const float* x [[buffer(0)]],
+                 device float* y [[buffer(1)]],
+                 constant float& value [[buffer(2)]],
+                 uint i [[thread_position_in_grid]]) {
+  y[i] = x[i] + value;
+}
+
+kernel void sumall(device const float* x [[buffer(0)]],
+                   device float* y [[buffer(1)]],
+                   constant uint& count [[buffer(2)]],
+                   uint lane [[thread_index_in_threadgroup]]) {
+  threadgroup float partial[256];
+  float sum = 0;
+  for (uint i = lane; i < count; i += 256)
+    sum += x[i];
+  partial[lane] = sum;
+  threadgroup_barrier(mem_flags::mem_threadgroup);
+  for (uint stride = 128; stride > 0; stride /= 2) {
+    if (lane < stride)
+      partial[lane] += partial[lane + stride];
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+  }
+  if (lane == 0)
+    y[0] = partial[0];
+}
+)metal"];
     NSError *err = nil;
     id<MTLLibrary> lib = [d newLibraryWithSource:src options:nil error:&err];
     if (!lib)
@@ -157,7 +175,10 @@ struct Bench {
     [enc setBuffer:slots[k].buffer offset:0 atIndex:0];
     [enc setBuffer:slots[k + 1].buffer offset:0 atIndex:1];
     uint count = n * n;
-    if (!is_add)
+    if (is_add) {
+      float value = chain[k]->inputs[1]->init.data[0];
+      [enc setBytes:&value length:sizeof(value) atIndex:2];
+    } else
       [enc setBytes:&count length:sizeof(count) atIndex:2];
     [enc dispatchThreads:MTLSizeMake(is_add ? count : 256, 1, 1)
         threadsPerThreadgroup:MTLSizeMake(256, 1, 1)];
