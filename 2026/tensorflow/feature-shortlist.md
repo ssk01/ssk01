@@ -126,3 +126,9 @@ v6  量化/低精度              ← 下一版(论文 v2 描述, 今天 LLM 推
 - [x] [v20 长链设备放置](dl-from-zero/v20-chain-placement/README.md)。8 节点全测 256 种放置，20 节点对全部估价验证 DP，并比较真机候选。
 - [x] [v21 单元素 C++ 算子](dl-from-zero/v21-scalar-jit/README.md)。核对整张量、单元素、手写融合的 IR 和实测，单独测关闭向量化的影响。
 - [x] [v22 eager 自动求导](dl-from-zero/v22-eager-tape/README.md)。复用 v9 局部反向规则，用共享分支、标量广播、有限差分和连续 SGD 更新验证。
+
+## 六、中间张量的三个实验
+
+- [x] [v23 分块精确 Top-K](dl-from-zero/v23-streaming-topk/README.md)。与稳定全排序逐项核对分数和 ID，比较分数矩阵、可追踪分配和耗时。
+- [x] [v24 激活重算](dl-from-zero/v24-activation-recompute/README.md)。同一 16 层网络比较全保存以及每 2、4 层分段，在完整 SGD 步上测激活峰值和重放算子数。
+- [x] [v25 前向查表与 pooling 融合](dl-from-zero/v25-embedding-pooling/README.md)。固定行寻址和累加实现，用均匀与热门 ID 测是否值得省去中间向量。
