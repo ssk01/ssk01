@@ -1,0 +1,5 @@
+shared tape ops 5 dL/ds [5.0, 9.0, 13.0] dL/dw 62.0 dL/db 12.0
+seven ops, scalar intermediate broadcast, max finite difference error 1.1404820227101098e-08
+40 SGD updates verified; loss 1.6256611347198486 -> 9.921164746629074e-06 parameters 1.9946290254592896 -0.4999999701976776
+4096 elements median_us forward / recorded forward / full SGD step 31.0 36.75 106.792
+cached local gradient signatures 13
