@@ -1,0 +1,6 @@
+fold_once_us 19.125
+plans [['Dense', 'FrozenBatchNorm'], ['Dense']]
+full output passes after GEMM: 5 -> 1
+batch 1 max_abs_error 4.57763671875e-05 original/folded median_us 4.083 1.417
+batch 128 max_abs_error 0.0001220703125 original/folded median_us 38.042 9.417
+batch 2048 max_abs_error 0.000213623046875 original/folded median_us 248.375 70.167
