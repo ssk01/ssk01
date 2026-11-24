@@ -1,0 +1,6 @@
+64 queries x 100000 candidates, dim=64, K=10; all 640 (score, id) pairs exact
+block  blocks  largest_score_MiB  traced_peak_MiB  retrieval_median_ms
+100000 1 24.414 24.807 41.365
+16384 7 4.000 4.090 44.320
+4096 25 1.000 1.043 51.479
+1024 98 0.250 0.282 77.533
